@@ -1,9 +1,8 @@
-import json
 import unittest
 from unittest.mock import MagicMock, patch
 
 from maps_gluten.platforms.base import PlaceContext
-from maps_gluten.platforms.jsonld import JsonLdAdapter, parse_products
+from maps_gluten.platforms.jsonld import parse_products
 from maps_gluten.platforms.render import RenderAdapter
 from maps_gluten.platforms.woocommerce import WooCommerceAdapter
 

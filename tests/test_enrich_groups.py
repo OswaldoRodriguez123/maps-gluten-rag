@@ -81,9 +81,6 @@ class EnrichGroupsTest(unittest.TestCase):
             calls.append(url)
             return ["chocolate"]
 
-        fresh = {
-            p.ftid: p.url for p in [make_place("h2")]
-        }
         places = [make_place(f"h{i}") for i in (1, 2, 3, 4)]
         page = FakePage({p.url: "https://havanna.cl/" for p in places})
         cache = {"h2": fresh_cache("https://havanna.cl/", "cache-chocolate", "h2-review")}

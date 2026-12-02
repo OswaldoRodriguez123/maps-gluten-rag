@@ -62,10 +62,10 @@ class SyncMarkdownTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             path = make_markdown(tmp)
             buffer = io.StringIO()
-            with mock.patch.object(drive, "_service", side_effect=AssertionError("no debería llamarse")):
-                with mock.patch.dict("os.environ", {}, clear=True):
-                    with redirect_stdout(buffer):
-                        result = drive.sync_markdown(path, folder_id="")
+            with mock.patch.object(drive, "_service", side_effect=AssertionError("no debería llamarse")), \
+                 mock.patch.dict("os.environ", {}, clear=True), \
+                 redirect_stdout(buffer):
+                result = drive.sync_markdown(path, folder_id="")
             self.assertIsNone(result)
             self.assertIn("DRIVE_FOLDER_ID", buffer.getvalue())
 
@@ -73,9 +73,9 @@ class SyncMarkdownTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             path = make_markdown(tmp)
             service = FakeService(existing=[])
-            with mock.patch.object(drive, "_service", return_value=service):
-                with mock.patch.dict("os.environ", {"DRIVE_FOLDER_ID": "folder-123"}, clear=True):
-                    result = drive.sync_markdown(path)
+            with mock.patch.object(drive, "_service", return_value=service), \
+                 mock.patch.dict("os.environ", {"DRIVE_FOLDER_ID": "folder-123"}, clear=True):
+                result = drive.sync_markdown(path)
             self.assertEqual(result, "created-id")
             self.assertEqual(service._files.create_calls[0]["body"]["parents"], ["folder-123"])
 
@@ -106,9 +106,9 @@ class SyncMarkdownTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             path = make_markdown(tmp)
             service = FakeService(existing=[])
-            with mock.patch.object(drive, "_service", return_value=service):
-                with mock.patch.dict("os.environ", {"DRIVE_FILE_ID": "env-pin", "DRIVE_FOLDER_ID": "folder-123"}, clear=True):
-                    result = drive.sync_markdown(path)
+            with mock.patch.object(drive, "_service", return_value=service), \
+                 mock.patch.dict("os.environ", {"DRIVE_FILE_ID": "env-pin", "DRIVE_FOLDER_ID": "folder-123"}, clear=True):
+                result = drive.sync_markdown(path)
             self.assertEqual(result, "env-pin")
             self.assertEqual(service._files.update_calls[0]["fileId"], "env-pin")
             self.assertEqual(service._files.list_calls, [])

@@ -5,7 +5,6 @@ import json
 import re
 
 from ..net import fetch_capped, guarded_session
-
 from .base import MenuItem, MenuResult, PlaceContext
 
 RAPPI_HOST = "rappi.cl/restaurantes/"

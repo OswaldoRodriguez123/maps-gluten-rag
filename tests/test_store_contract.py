@@ -113,7 +113,7 @@ def _chain_places():
         ("h4", "Vina del Mar 250", "4.9", "300", "2026-11-11", "2026-11-10", None, "mermelada"),
     ]
     out = []
-    for ftid, address, rating, reviews, saved_on, last_seen, note, review_dishes in specs:
+    for ftid, address, rating, reviews, saved_on, _last_seen, note, review_dishes in specs:
         out.append(Place(
             ftid=ftid,
             name="Havanna",
@@ -154,7 +154,7 @@ class ChainSaveTest(unittest.TestCase):
             self._save(conn, places + [single])
             jsonl = Path(tmp) / "out.jsonl"
             store.write_jsonl(conn, "list", jsonl)
-            records = [json.loads(l) for l in jsonl.read_text(encoding="utf-8").splitlines()]
+            records = [json.loads(line) for line in jsonl.read_text(encoding="utf-8").splitlines()]
             md = Path(tmp) / "out.md"
             store.write_markdown(conn, "list", md, "2026-11-15")
             md_text = md.read_text(encoding="utf-8")
@@ -196,7 +196,7 @@ class ChainSaveTest(unittest.TestCase):
         self.assertIn("## X Local", md_text)
         self.assertNotIn("### Sucursales\n- Calle X", md_text)
 
-        selva = [json.loads(l) for l in menu_lines]
+        selva = [json.loads(line) for line in menu_lines]
         self.assertEqual(len(selva), 1)
         self.assertEqual(selva[0]["place_id"], "h1")
         self.assertEqual(selva[0]["place"], "Havanna")

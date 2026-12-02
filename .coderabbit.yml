@@ -1,0 +1,65 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+language: es-AR
+tone_instructions: "Sé directo y técnico. Prioriza bugs, seguridad y regresiones. Sugiere mejoras solo cuando tengan impacto claro."
+early_access: false
+reviews:
+  profile: assertive
+  high_level_summary: true
+  review_status: true
+  collapse_walkthrough: true
+  changed_files_summary: true
+  sequence_diagrams: false
+  poem: false
+  in_progress_fortune: false
+  auto_review:
+    enabled: true
+    auto_incremental_review: true
+    drafts: false
+  pre_merge_checks:
+    title:
+      mode: warning
+      requirements: "El título debe ser corto, específico y describir el cambio real."
+    description:
+      mode: warning
+  path_filters:
+    - "!**/__pycache__/**"
+    - "!**/.pytest_cache/**"
+    - "!**/.venv/**"
+    - "!**/.auth/**"
+    - "!data/**"
+    - "!reports/**"
+    - "!logs/**"
+  path_instructions:
+    - path: "maps_gluten/**"
+      instructions: "Revisa bugs, seguridad, manejo de errores, regresiones y contratos de datos. En scraping/HTTP, cuida SSRF, timeouts, validación de URLs y fallos parciales."
+    - path: "scripts/**"
+      instructions: "Revisa CLI/scripts por seguridad, idempotencia, manejo de errores y efectos secundarios (archivos, git, red)."
+    - path: "tests/**"
+      instructions: "Verifica que los tests cubran el comportamiento cambiado y fallen ante regresiones."
+    - path: ".github/workflows/**"
+      instructions: "Revisa seguridad de Actions: permisos mínimos, pinning de acciones, secretos y comportamiento en forks/PRs."
+chat:
+  auto_reply: true
+  art: false
+knowledge_base:
+  opt_out: false
+  code_guidelines:
+    enabled: true
+    filePatterns:
+      - "**/AGENTS.md"
+issue_enrichment:
+  planning:
+    enabled: true
+    auto_planning:
+      enabled: true
+      labels:
+        - "coderabbit-plan"
+code_generation:
+  docstrings:
+    path_instructions:
+      - path: "**/*.py"
+        instructions: "Docstrings solo cuando agreguen contrato o comportamiento no obvio; evita ruido."
+  unit_tests:
+    path_instructions:
+      - path: "**/*.py"
+        instructions: "Genera tests enfocados en el comportamiento cambiado, casos borde y regresiones."

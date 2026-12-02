@@ -193,7 +193,6 @@ def main() -> int:
             continue
         final = home.url
         parsed = urlparse(final)
-        base = f"{parsed.scheme}://{parsed.netloc}"
         pages = [final] + [urljoin(final, path) for path in LISTING_PATHS]
         product_links: list[str] = []
         for page_url in pages:

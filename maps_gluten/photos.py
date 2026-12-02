@@ -8,14 +8,13 @@ import time
 import unicodedata
 import urllib.parse
 import urllib.request
-
-from .net import urlopen
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import date
 from io import BytesIO
 from urllib.parse import parse_qs, urlparse
 
 from .enrich import detect_dishes
+from .net import urlopen
 
 API = "https://api.apify.com/v2"
 ACTOR = "unitbytes~google-maps-photos-scraper"
