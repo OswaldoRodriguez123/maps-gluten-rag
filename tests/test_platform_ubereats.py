@@ -1,6 +1,5 @@
 import os
 import unittest
-from unittest.mock import patch
 
 from maps_gluten.platforms.base import PlaceContext
 from maps_gluten.platforms.ubereats import UberEatsAdapter
@@ -28,19 +27,21 @@ class FakeSession:
         return FakeResponse(self.data)
 
 
-PLAIN_CONTEXT = dict(
-    record={},
-    place_id="1",
-    name="Local",
-    website=None,
-    menu_url=None,
-    order_urls=[
-        {"provider": "UberEats",
-         "url": "https://www.ubereats.com/cl/store/el-patio-juice-bar/hNBgrQ0SQ5aYqojqnCVydA?diningMode=PICKUP"},
+PLAIN_CONTEXT = {
+    "record": {},
+    "place_id": "1",
+    "name": "Local",
+    "website": None,
+    "menu_url": None,
+    "order_urls": [
+        {
+            "provider": "UberEats",
+            "url": "https://www.ubereats.com/cl/store/el-patio-juice-bar/hNBgrQ0SQ5aYqojqnCVydA?diningMode=PICKUP",
+        },
     ],
-    session=None,
-    browser=None,
-)
+    "session": None,
+    "browser": None,
+}
 
 
 class UberEatsAdapterTest(unittest.TestCase):

@@ -16,7 +16,6 @@ from playwright.sync_api import sync_playwright  # noqa: E402
 
 from maps_gluten import store  # noqa: E402
 from maps_gluten.net import guarded_session  # noqa: E402
-
 from maps_gluten.platforms import PlaceContext, extract  # noqa: E402
 from maps_gluten.platforms.maps_links import discover_links  # noqa: E402
 from maps_gluten.website_search import search_website  # noqa: E402
@@ -273,9 +272,7 @@ def finalize_report(
                             ),
                         )
                         connection.commit()
-            elif current == 0:
-                row["status"] = "needs_manual"
-            elif row.get("extraction_status") != "ok" or int(row.get("extracted_count") or 0) == 0:
+            elif current == 0 or row.get("extraction_status") != "ok" or int(row.get("extracted_count") or 0) == 0:
                 row["status"] = "needs_manual"
             elif old > 0 and current < old * 0.5 and current < 5:
                 row["status"] = "needs_manual"
@@ -395,14 +392,13 @@ def main() -> int:
                     links["name"] = name
                     if not args.dry_run:
                         stored_links[ftid] = links
-                if not links.get("website") and not metadata.get("website"):
-                    if website_search_enabled and gemini_api_key:
-                        if searched:
-                            # Rate limit suave: Brave free permite 1 qps.
-                            time.sleep(1.1)
-                        searched = True
-                        if _apply_search_fallback(
-                            name=name,
+                if not links.get("website") and not metadata.get("website") and website_search_enabled and gemini_api_key:
+                    if searched:
+                        # Rate limit suave: Brave free permite 1 qps.
+                        time.sleep(1.1)
+                    searched = True
+                    if _apply_search_fallback(
+                        name=name,
                             address=metadata.get("address"),
                             metadata=metadata,
                             links=links,

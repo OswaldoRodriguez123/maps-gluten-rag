@@ -69,7 +69,7 @@ GENERIC_TOKENS: frozenset[str] = frozenset({
 def _prefix_distinctive(t1: list[str], t2: list[str]) -> bool:
     """Prefijo inicial compartido no vacío con al menos un token distintivo."""
     shared = 0
-    for a, b in zip(t1, t2):
+    for a, b in zip(t1, t2, strict=False):
         if a != b:
             break
         shared += 1
@@ -135,7 +135,6 @@ def share_with_group(members, canon, fields) -> None:
         if _field(member, "ftid") == canon_ftid:
             continue
         for field in fields:
-            try:
+            import contextlib
+            with contextlib.suppress(AttributeError, TypeError):
                 setattr(member, field, getattr(canon, field))
-            except (AttributeError, TypeError):
-                pass

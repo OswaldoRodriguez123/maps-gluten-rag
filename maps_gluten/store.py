@@ -256,12 +256,11 @@ def _atomic_write(path: Path, content: str) -> None:
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as handle:
             handle.write(content)
-        os.replace(tmp, path)
+        Path(tmp).replace(path)
     except Exception:
-        try:
-            os.unlink(tmp)
-        except FileNotFoundError:
-            pass
+        import contextlib
+        with contextlib.suppress(FileNotFoundError):
+            Path(tmp).unlink()
         raise
 
 

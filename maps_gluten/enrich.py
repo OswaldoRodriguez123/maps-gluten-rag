@@ -9,10 +9,10 @@ import urllib.request
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import date
 from html.parser import HTMLParser
-
-from .net import urlopen
 from io import BytesIO
 from urllib.parse import urljoin, urlparse
+
+from .net import urlopen
 
 ENRICH_VERSION = 3
 
@@ -155,7 +155,7 @@ class _TextParser(HTMLParser):
         self.skip = 0
         self.parts: list[str] = []
 
-    def handle_starttag(self, tag, attrs):
+    def handle_starttag(self, tag, _attrs):
         if tag in ("script", "style", "noscript"):
             self.skip += 1
 
@@ -500,10 +500,9 @@ def _site_menu(url: str) -> list[dict]:
     if items:
         return items
     parser = _LinkParser()
-    try:
+    import contextlib
+    with contextlib.suppress(Exception):
         parser.feed(html)
-    except Exception:
-        pass
     for menu_url in _catalog_links(final_url, parser.links):
         try:
             _, menu_html = _fetch_html(menu_url)
@@ -573,10 +572,9 @@ def _is_stale(info: dict | None, max_age_days: int, today: date) -> bool:
 
 
 def _extract_website(page) -> str | None:
-    try:
+    import contextlib
+    with contextlib.suppress(Exception):
         page.wait_for_selector("h1", timeout=5_000)
-    except Exception:
-        pass
     page.wait_for_timeout(500)
     try:
         return page.evaluate(WEBSITE_JS)
@@ -683,15 +681,12 @@ def _render_site_products(page, url: str) -> list[str]:
 
 
 def _extract_reviews(page) -> list[str]:
-    try:
+    import contextlib
+    with contextlib.suppress(Exception):
         page.wait_for_selector('button[role="radio"]', timeout=4_000)
-    except Exception:
-        pass
     topics: list[str] = []
-    try:
+    with contextlib.suppress(Exception):
         topics = page.evaluate(REVIEW_TOPICS_JS)
-    except Exception:
-        pass
     try:
         body = page.inner_text("body")
     except Exception:

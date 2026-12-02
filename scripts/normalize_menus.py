@@ -5,7 +5,6 @@ import json
 import re
 import sys
 import unicodedata
-from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -383,9 +382,6 @@ def main() -> int:
         menu_urls = json.loads(Path(args.menu_urls).read_text(encoding="utf-8"))
 
     place_names = {place["id"]: place["metadata"]["name"] for place in places}
-    place_category = {
-        place["id"]: place["metadata"].get("category") for place in places
-    }
     place_gluten_free = {
         place["id"]: place_is_gluten_free(
             place["metadata"]["name"], place["metadata"].get("category")

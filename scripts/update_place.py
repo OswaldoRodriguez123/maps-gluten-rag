@@ -58,8 +58,8 @@ def _update_markdown(path: Path, url: str, dishes: str | None) -> str:
             if line.startswith("- **Enlace:** ")
             and line.split("**Enlace:**", 1)[1].strip() == url
         )
-    except StopIteration:
-        raise SystemExit(f"No encontré el enlace {url} en {path}")
+    except StopIteration as err:
+        raise SystemExit(f"No encontré el enlace {url} en {path}") from err
     start = next(index for index in range(enlace, -1, -1) if lines[index].startswith("## "))
     end = next(
         (index for index in range(start + 1, len(lines)) if lines[index].startswith("## ")),
@@ -128,7 +128,7 @@ def main() -> int:
         "\n".join(json.dumps(record, ensure_ascii=False) for record in records) + "\n",
         encoding="utf-8",
     )
-    markdown = _update_markdown(md_path, target["metadata"]["url"], dishes)
+    _update_markdown(md_path, target["metadata"]["url"], dishes)
 
     if args.db and Path(args.db).exists():
         connection = store.connect(Path(args.db))
@@ -145,7 +145,7 @@ def main() -> int:
         try:
             file_id = drive.sync_markdown(md_path)
         except Exception as error:
-            raise SystemExit(f"Error al subir el .txt a Drive: {error}")
+            raise SystemExit(f"Error al subir el .txt a Drive: {error}") from error
         if file_id:
             print(f"Drive actualizado: {md_path.name} (id {file_id})")
 

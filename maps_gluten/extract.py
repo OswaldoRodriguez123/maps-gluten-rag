@@ -6,11 +6,12 @@ import re
 import time
 import unicodedata
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from urllib.parse import quote_plus
 
-from playwright.sync_api import Page, TimeoutError as PlaywrightTimeout, sync_playwright
+from playwright.sync_api import Page, sync_playwright
+from playwright.sync_api import TimeoutError as PlaywrightTimeout
 
 from .net import public_url_error
 
@@ -266,7 +267,7 @@ def _saved_on(record) -> str | None:
         block = record[index] if isinstance(record, list) and index < len(record) else None
         if isinstance(block, list) and block and isinstance(block[0], int):
             try:
-                return datetime.fromtimestamp(block[0], tz=timezone.utc).date().isoformat()
+                return datetime.fromtimestamp(block[0], tz=UTC).date().isoformat()
             except (OverflowError, OSError, ValueError):
                 continue
     return None
@@ -364,15 +365,13 @@ def _collect_dom_rows(page: Page) -> list[dict]:
         page.wait_for_selector("button.SMP2wb", timeout=10_000)
     except PlaywrightTimeout:
         return []
-    try:
+    import contextlib
+    with contextlib.suppress(PlaywrightTimeout):
         page.wait_for_selector(".MW4etd", timeout=12_000)
         page.wait_for_timeout(2000)
-    except PlaywrightTimeout:
-        pass
-    try:
+    import contextlib
+    with contextlib.suppress(Exception):
         page.evaluate(SCROLL_SETUP_JS)
-    except Exception:
-        pass
 
     seen: dict[str, dict] = {}
 
@@ -414,10 +413,9 @@ def _collect_dom_rows(page: Page) -> list[dict]:
         previous = state
 
     page.wait_for_timeout(500)
-    try:
+    import contextlib
+    with contextlib.suppress(Exception):
         merge(page.evaluate(COLLECT_ROWS_JS))
-    except Exception:
-        pass
     return list(seen.values())
 
 
@@ -488,29 +486,26 @@ def _install_route_guard(context) -> None:
 
     def guard(route):
         url = route.request.url
-        try:
-            if url.lower().startswith(("http://", "https://")):
-                if public_url_error(url) is not None:
-                    route.abort()
-                    return
+        import contextlib
+        with contextlib.suppress(Exception):
+            if url.lower().startswith(("http://", "https://")) and public_url_error(url) is not None:
+                route.abort()
+                return
             route.continue_()
-        except Exception:
-            # Navegación ya cerrada o request abortada: no hay nada que hacer.
-            pass
 
     context.route("**/*", guard)
 
 
 def _launch(p, profile: Path, headless: bool, channel: str | None, locale: str, timezone: str):
     profile.mkdir(parents=True, exist_ok=True)
-    kwargs = dict(
-        user_data_dir=str(profile),
-        headless=headless,
-        locale=locale,
-        timezone_id=timezone,
-        viewport={"width": 1400, "height": 950},
-        args=["--disable-blink-features=AutomationControlled", "--no-first-run"],
-    )
+    kwargs = {
+        "user_data_dir": str(profile),
+        "headless": headless,
+        "locale": locale,
+        "timezone_id": timezone,
+        "viewport": {"width": 1400, "height": 950},
+        "args": ["--disable-blink-features=AutomationControlled", "--no-first-run"],
+    }
     if channel:
         try:
             context = p.chromium.launch_persistent_context(channel=channel, **kwargs)
@@ -537,10 +532,9 @@ def _dismiss_consent(page: Page) -> None:
 
 
 def _autoscroll(page: Page) -> None:
-    try:
+    import contextlib
+    with contextlib.suppress(Exception):
         page.evaluate(SCROLLER_JS)
-    except Exception:
-        pass
     previous = -1
     stable = 0
     for _ in range(100):
@@ -623,10 +617,9 @@ def scrape_list(
 
         def on_response(response):
             if GETLIST_PATH in response.url and "body" not in captured:
-                try:
+                import contextlib
+                with contextlib.suppress(Exception):
                     captured["body"] = response.text()
-                except Exception:
-                    pass
             if debug_dir:
                 debug_dir.mkdir(parents=True, exist_ok=True)
                 if any(key in response.url for key in (GETLIST_PATH, "batchexecute", "GetList")):

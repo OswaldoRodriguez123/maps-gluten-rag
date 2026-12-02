@@ -10,10 +10,10 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 
+from normalize_menus import parse_price  # noqa: E402
 from playwright.sync_api import sync_playwright  # noqa: E402
 
 from maps_gluten import enrich  # noqa: E402
-from normalize_menus import parse_price  # noqa: E402
 
 URL_FIXES = {
     "Casa Roque Chocolates": [

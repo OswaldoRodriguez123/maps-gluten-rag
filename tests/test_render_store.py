@@ -147,7 +147,6 @@ class ChainDocumentTest(unittest.TestCase):
 class ChainParityTest(unittest.TestCase):
     def test_sucursales_parity_between_generators(self):
         import json
-        import sqlite3
         import tempfile
         from pathlib import Path
 
@@ -179,7 +178,7 @@ class ChainParityTest(unittest.TestCase):
             store_md = md_path.read_text(encoding="utf-8")
             jsonl_path = Path(tmp) / "out.jsonl"
             store.write_jsonl(conn, "list", jsonl_path)
-            records = [json.loads(l) for l in jsonl_path.read_text(encoding="utf-8").splitlines()]
+            records = [json.loads(line) for line in jsonl_path.read_text(encoding="utf-8").splitlines()]
             conn.close()
         rec = next(r for r in records if r["metadata"].get("chain"))
         doc_menus = {rec["id"]: [{"name": "Alfajor", "price": "$1.000"}]}

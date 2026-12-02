@@ -49,7 +49,7 @@ def main() -> int:
         try:
             file_id = drive.sync_markdown(md_path)
         except Exception as error:
-            raise SystemExit(f"Error al subir el .txt a Drive: {error}")
+            raise SystemExit(f"Error al subir el .txt a Drive: {error}") from error
         if file_id:
             print(f"Drive actualizado: {md_path.name} (id {file_id})")
     return 0

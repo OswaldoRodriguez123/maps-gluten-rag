@@ -6,7 +6,6 @@ import re
 from urllib.parse import urljoin, urlparse
 
 from ..net import fetch_capped, guarded_session
-
 from .base import MenuItem, MenuResult, PlaceContext
 
 PRODUCT_PATH = re.compile(

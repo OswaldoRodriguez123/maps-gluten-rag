@@ -16,10 +16,9 @@ TEXT_MIME = "text/plain"
 def _credentials():
     raw = os.getenv("GOOGLE_SA_JSON", "").strip()
     if raw and not raw.startswith("{"):
-        try:
+        import contextlib
+        with contextlib.suppress(Exception):
             raw = base64.b64decode(raw).decode("utf-8")
-        except Exception:
-            pass
     if raw:
         info = json.loads(raw)
         return service_account.Credentials.from_service_account_info(info, scopes=SCOPES)

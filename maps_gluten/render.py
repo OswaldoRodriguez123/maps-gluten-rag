@@ -296,17 +296,13 @@ def is_edible(item: dict) -> bool:
     if drink:
         # Si la comida aparece antes que la bebida ("torta de cafe"),
         # es un solido; si la bebida va primero ("cafe helado"), es liquido.
-        if food_index is not None and food_index < drink.start():
-            return True
-        return False
+        return food_index is not None and food_index < drink.start()
     if category in DRINK_CATEGORIES:
         # Categoria de bebidas sin marca de comida ni palabra de bebida
         # (ej. "Hoegaarden", "Alto del Carmen"): igual es liquido.
         # Con marca de comida (ej. galletas mal ubicadas en
         # "Cafe e infusiones") se mantiene como comestible.
-        if food_index is not None:
-            return True
-        return False
+        return food_index is not None
     return True
 
 
