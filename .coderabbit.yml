@@ -1,5 +1,5 @@
 # yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
-language: es-CL
+language: es-AR
 tone_instructions: "Sé directo y técnico. Prioriza bugs, seguridad y regresiones. Sugiere mejoras solo cuando tengan impacto claro."
 early_access: false
 reviews:
